@@ -1,0 +1,9 @@
+:80 {
+	handle_path /info* {
+		reverse_proxy info-site:80
+	}
+
+	handle {
+		respond "Self-hosted reverse proxy actief. Ga naar /info/ voor de setup-pagina." 200
+	}
+}

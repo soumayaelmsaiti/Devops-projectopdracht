@@ -4,8 +4,23 @@ networks:
   app_db_net:
     name: app_db_net
     internal: true
-
+volumes:
+  caddy_data:
+  caddy_config:
 services:
+  caddy:
+    image: caddy:2.8.4-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy_net
+
   info-site:
     image: nginx:1.27-alpine
     container_name: info-site

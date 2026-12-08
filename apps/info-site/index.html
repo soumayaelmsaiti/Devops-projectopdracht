@@ -2,13 +2,72 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <title>Self-hosted Setup — Dag 1</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Self-Hosted Setup — Overzicht</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 880px;
+        margin: 40px auto;
+        padding: 0 20px;
+        line-height: 1.6;
+      }
+      pre {
+        background: #f4f4f4;
+        padding: 14px;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      h1,
+      h2 {
+        margin-top: 28px;
+      }
+    </style>
   </head>
   <body>
-    <h1>Mijn Self-Hosted Omgeving</h1>
+    <h1>Self-Hosted Omgeving — Architectuur &amp; Overzicht</h1>
     <p>
-      Dag 1: repository, mappenstructuur, .gitignore/.env.example en gescheiden
-      Docker-netwerken opgezet.
+      Deze statische pagina legt mijn self-hosted setup uit, inclusief
+      netwerken, gekozen diensten, authenticatie, back-ups en automatisering.
     </p>
+
+    <h2>1. Schema van diensten en netwerken</h2>
+    <pre>
+[Toegang / HTTPS: thuisserver + Tailscale/Headscale of tunnel]
+                        │
+                        ▼
+               [caddy] (reverse proxy)
+                        │
+        ┌───────────────┴───────────────┐
+        ▼                               ▼
+   (proxy_net)                    (app_db_net - intern)
+ [info-site] + diensten           [app-db] (niet publiek)
+  </pre
+    >
+
+    <h2>2. Waarom deze setup en diensten?</h2>
+    <ul>
+      <li>
+        <strong>Geen VPS of gekochte domeinnaam:</strong> ik werk op eigen
+        hardware/thuisserver en regel de publieke HTTPS-toegang via een
+        geschikte toegangsweg (zoals Tailscale/Headscale) zodra de thuisserver
+        bereikbaar is[cite: 3].
+      </li>
+      <li>
+        <strong>Caddy als reverse proxy:</strong> stuurt verkeer centraal door
+        naar de diensten en beheert HTTPS/TLS[cite: 3].
+      </li>
+      <li>
+        <strong>Gescheiden netwerken:</strong> publieke diensten zitten op
+        <code>proxy_net</code>, terwijl databases op een intern netwerk
+        (<code>app_db_net</code>) zitten en niet publiek bereikbaar zijn[cite:
+        3].
+      </li>
+      <li>
+        <strong>Hygiëne:</strong> <code>.env</code> staat in
+        <code>.gitignore</code>, secrets staan niet in Git en image-versies zijn
+        vastgepind[cite: 3].
+      </li>
+    </ul>
   </body>
 </html>
