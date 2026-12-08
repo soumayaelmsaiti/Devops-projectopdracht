@@ -3,7 +3,15 @@
 		reverse_proxy info-site:80
 	}
 
+	handle_path /app* {
+		reverse_proxy eigen-app:80
+	}
+
+	handle_path /notes* {
+		reverse_proxy notes-app:80
+	}
+
 	handle {
-		respond "Self-hosted reverse proxy actief. Ga naar /info/ voor de setup-pagina." 200
+		respond "Reverse proxy actief. Ga naar /info/, /app/ of /notes/." 200
 	}
 }

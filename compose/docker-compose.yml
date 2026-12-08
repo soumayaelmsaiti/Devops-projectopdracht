@@ -4,9 +4,13 @@ networks:
   app_db_net:
     name: app_db_net
     internal: true
+
 volumes:
   caddy_data:
   caddy_config:
+  notes_data:
+  notes_db_data:
+
 services:
   caddy:
     image: caddy:2.8.4-alpine
@@ -27,5 +31,44 @@ services:
     restart: unless-stopped
     volumes:
       - ../apps/info-site:/usr/share/nginx/html:ro
+    networks:
+      - proxy_net
+
+  notes-db:
+    image: mariadb:11.4.4
+    container_name: notes-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${APP_DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${APP_DB_NAME}
+      MARIADB_USER: ${APP_DB_USER}
+      MARIADB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - notes_db_data:/var/lib/mysql
+    networks:
+      - app_db_net
+
+  notes-app:
+    image: dokuwiki/dokuwiki:2024-02-06b
+    container_name: notes-app
+    restart: unless-stopped
+    environment:
+      - DB_HOST=notes-db
+      - DB_NAME=${APP_DB_NAME}
+      - DB_USER=${APP_DB_USER}
+      - DB_PASSWORD=${APP_DB_PASSWORD}
+    volumes:
+      - notes_data:/bitnami/dokuwiki
+    networks:
+      - proxy_net
+      - app_db_net
+    depends_on:
+      - notes-db
+  eigen-app:
+    build:
+      context: ../apps/eigen-app
+      dockerfile: Dockerfile
+    container_name: eigen-app
+    restart: unless-stopped
     networks:
       - proxy_net

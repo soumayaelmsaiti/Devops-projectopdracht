@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mijn Eigen App — Planning &amp; Taken</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      input,
+      button {
+        padding: 8px;
+        font-size: 15px;
+      }
+      li {
+        margin: 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mijn Eigen Applicatie (Sprint Checklist)</h1>
+    <p>Zelfgeschreven webtool gebouwd met een eigen Dockerfile.</p>
+    <input id="taakInput" type="text" placeholder="Nieuwe taak toevoegen..." />
+    <button onclick="voegTaakToe()">Toevoegen</button>
+    <ul id="takenLijst"></ul>
+
+    <script>
+      function voegTaakToe() {
+        const input = document.getElementById("taakInput");
+        if (!input.value.trim()) return;
+        const li = document.createElement("li");
+        li.textContent = input.value.trim();
+        document.getElementById("takenLijst").appendChild(li);
+        input.value = "";
+      }
+    </script>
+  </body>
+</html>
