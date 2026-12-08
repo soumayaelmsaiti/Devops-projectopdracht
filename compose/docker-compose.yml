@@ -1,0 +1,16 @@
+networks:
+  proxy_net:
+    name: proxy_net
+  app_db_net:
+    name: app_db_net
+    internal: true
+
+services:
+  info-site:
+    image: nginx:1.27-alpine
+    container_name: info-site
+    restart: unless-stopped
+    volumes:
+      - ../apps/info-site:/usr/share/nginx/html:ro
+    networks:
+      - proxy_net

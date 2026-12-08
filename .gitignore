@@ -1,0 +1,6 @@
+.env
+*.tar
+*.tar.gz
+*.enc
+backups/
+restore-test/
