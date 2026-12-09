@@ -1,45 +1,73 @@
-:80 {
+zimaos.localdomain {
+    tls internal
+
+    handle /auth {
+        reverse_proxy authelia:9091
+    }
+
+    handle /auth/* {
+        reverse_proxy authelia:9091
+    }
+
+    handle /api/* {
+        reverse_proxy authelia:9091
+    }
+
+    handle /static/* {
+        reverse_proxy authelia:9091
+    }
     handle_path /info* {
         reverse_proxy info-site:80
     }
 
-    handle_path /app* {
-        reverse_proxy eigen-app:80
+    @protected {
+        path /app* /notes* /status* /dashboard* /setup* /assets* /socket.io* /icon.svg /tools*
     }
 
-    handle_path /notes* {
-        reverse_proxy notes-app:80
-    }
+    handle @protected {
+        forward_auth authelia:9091 {
+            uri /api/authz/forward-auth
+            copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+        }
 
-    handle_path /status* {
-        reverse_proxy status-app:3001
-    }
+        handle_path /app* {
+            reverse_proxy eigen-app:80
+        }
 
-    handle /dashboard* {
-        reverse_proxy status-app:3001
-    }
+        handle_path /notes* {
+            reverse_proxy notes-app:80
+        }
 
-    handle /setup* {
-        reverse_proxy status-app:3001
-    }
+        handle_path /status* {
+            reverse_proxy status-app:3001
+        }
 
-    handle /assets* {
-        reverse_proxy status-app:3001
-    }
+        handle /dashboard* {
+            reverse_proxy status-app:3001
+        }
 
-    handle /socket.io* {
-        reverse_proxy status-app:3001
-    }
+        handle /setup* {
+            reverse_proxy status-app:3001
+        }
 
-    handle /icon.svg {
-        reverse_proxy status-app:3001
-    }
+        handle /assets* {
+            reverse_proxy status-app:3001
+        }
 
-    handle_path /tools* {
-        reverse_proxy tools-app:8080
+        handle /socket.io* {
+            reverse_proxy status-app:3001
+        }
+
+        handle /icon.svg {
+            reverse_proxy status-app:3001
+        }
+
+        handle_path /tools* {
+            reverse_proxy tools-app:8080
+        }
     }
 
     handle {
-        respond "Reverse proxy actief. Ga naar /info/, /app/, /notes/, /status/ of /tools/." 200
+        respond "Reverse proxy actief. Ga naar /info/, /app/, /notes/, /status/, /tools/ of /auth/." 200
     }
 }
