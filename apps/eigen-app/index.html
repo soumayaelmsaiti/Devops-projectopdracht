@@ -2,40 +2,96 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <title>Mijn Eigen App — Planning &amp; Taken</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        max-width: 720px;
-        margin: 40px auto;
-        padding: 0 20px;
-      }
-      input,
-      button {
-        padding: 8px;
-        font-size: 15px;
-      }
-      li {
-        margin: 8px 0;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dagplanning — Tijdlijn</title>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1>Mijn Eigen Applicatie (Sprint Checklist)</h1>
-    <p>Zelfgeschreven webtool gebouwd met een eigen Dockerfile.</p>
-    <input id="taakInput" type="text" placeholder="Nieuwe taak toevoegen..." />
-    <button onclick="voegTaakToe()">Toevoegen</button>
-    <ul id="takenLijst"></ul>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>Dagplanning</h1>
+          <p id="datum-label" class="subtitle"></p>
+        </div>
+        <div class="stats">
+          <span id="teller-label">0 blokken</span>
+        </div>
+      </header>
 
-    <script>
-      function voegTaakToe() {
-        const input = document.getElementById("taakInput");
-        if (!input.value.trim()) return;
-        const li = document.createElement("li");
-        li.textContent = input.value.trim();
-        document.getElementById("takenLijst").appendChild(li);
-        input.value = "";
-      }
-    </script>
+      <form id="blok-form" class="card form-grid">
+        <div class="field">
+          <label for="start-input">Begin</label>
+          <input id="start-input" type="time" value="09:00" required />
+        </div>
+
+        <div class="field">
+          <label for="einde-input">Einde</label>
+          <input id="einde-input" type="time" value="10:30" required />
+        </div>
+
+        <div class="field grow">
+          <label for="titel-input">Activiteit / blok</label>
+          <input
+            id="titel-input"
+            type="text"
+            placeholder="Bijv. SSO instellen of backup script testen"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="prioriteit-select">Prioriteit</label>
+          <select id="prioriteit-select">
+            <option value="hoog">Hoog</option>
+            <option value="normaal" selected>Normaal</option>
+            <option value="laag">Laag</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Blok plaatsen</button>
+      </form>
+
+      <p id="fout-melding" class="fout-melding" role="alert"></p>
+
+      <section class="toolbar">
+        <div class="filters">
+          <button
+            type="button"
+            class="btn filter-btn active"
+            data-filter="alle"
+          >
+            Alle blokken
+          </button>
+          <button type="button" class="btn filter-btn" data-filter="open">
+            Open
+          </button>
+          <button type="button" class="btn filter-btn" data-filter="klaar">
+            Afgerond
+          </button>
+        </div>
+
+        <div class="legenda" aria-label="Kleuren per prioriteit">
+          <span class="legenda-item"><i class="dot prio-hoog"></i>Hoog</span>
+          <span class="legenda-item"
+            ><i class="dot prio-normaal"></i>Normaal</span
+          >
+          <span class="legenda-item"><i class="dot prio-laag"></i>Laag</span>
+        </div>
+
+        <button type="button" id="wis-klaar-btn" class="btn btn-ghost">
+          Wis afgeronde
+        </button>
+      </section>
+
+      <section class="card dagschema-wrapper">
+        <div
+          id="dagschema"
+          class="dagschema"
+          aria-label="Dagindeling per uur"
+        ></div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
   </body>
 </html>
