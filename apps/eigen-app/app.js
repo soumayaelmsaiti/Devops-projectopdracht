@@ -1,6 +1,6 @@
 const STORAGE_KEY = "dagplanning_tijdlijn_v2";
-const START_UUR = 6; // 06:00
-const EIND_UUR = 23; // 23:00
+const START_UUR = 4; // 04:00
+const EIND_UUR = 24; // 24:00 (einde van de dag)
 const UUR_HOOGTE = 64; // px per uur (moet overeenkomen met --uur-hoogte in style.css)
 
 const form = document.getElementById("blok-form");
@@ -61,7 +61,6 @@ function berekenKolommen(items) {
     })
     .sort((a, b) => a.startMin - b.startMin || a.eindeMin - b.eindeMin);
 
-  // Groepeer blokken die (direct of via ketting) in tijd overlappen
   const groepen = [];
   let huidigeGroep = [];
   let groepEinde = -1;
@@ -80,10 +79,9 @@ function berekenKolommen(items) {
     groepen.push(huidigeGroep);
   }
 
-  // Wijs per groep kolommen toe zonder overlapping binnen dezelfde kolom
   const layout = [];
   for (const groep of groepen) {
-    const kolomEindTijden = []; // eindminuut van het laatste blok in elke kolom
+    const kolomEindTijden = [];
     const geplaatst = [];
 
     for (const item of groep) {
@@ -127,8 +125,9 @@ function bouwUurRaster() {
 
     cel.addEventListener("click", () => {
       const beginStr = `${String(uur).padStart(2, "0")}:00`;
-      const eindUur = Math.min(uur + 1, EIND_UUR);
-      const eindStr = `${String(eindUur).padStart(2, "0")}:00`;
+      const eindUur = uur + 1;
+      const eindStr =
+        eindUur === 24 ? "23:59" : `${String(eindUur).padStart(2, "0")}:00`;
       startInput.value = beginStr;
       eindeInput.value = eindStr;
       titelInput.focus();
@@ -254,7 +253,7 @@ form.addEventListener("submit", (e) => {
   }
 
   if (startMin < START_UUR * 60 || eindeMin > EIND_UUR * 60) {
-    foutMeldingEl.textContent = `Kies een tijd tussen ${String(START_UUR).padStart(2, "0")}:00 en ${String(EIND_UUR).padStart(2, "0")}:00.`;
+    foutMeldingEl.textContent = "Kies een tijd tussen 00:00 en 23:59.";
     return;
   }
 

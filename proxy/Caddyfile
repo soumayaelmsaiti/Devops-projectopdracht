@@ -1,17 +1,17 @@
 :80 {
-	handle_path /info* {
-		reverse_proxy info-site:80
-	}
+    handle_path /info* {
+        reverse_proxy info-site:80
+    }
 
-	handle_path /app* {
-		reverse_proxy eigen-app:80
-	}
+    handle_path /app* {
+        reverse_proxy eigen-app:80
+    }
 
-	handle_path /notes* {
-    reverse_proxy notes-app:8080
-}
+    handle_path /notes* {
+        reverse_proxy notes-app:80
+    }
 
-	handle {
-		respond "Reverse proxy actief. Ga naar /info/, /app/ of /notes/." 200
-	}
+    handle {
+        respond "Reverse proxy actief. Ga naar /info/, /app/ of /notes/." 200
+    }
 }
