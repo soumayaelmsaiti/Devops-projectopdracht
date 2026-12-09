@@ -11,7 +11,35 @@
         reverse_proxy notes-app:80
     }
 
+    handle_path /status* {
+        reverse_proxy status-app:3001
+    }
+
+    handle /dashboard* {
+        reverse_proxy status-app:3001
+    }
+
+    handle /setup* {
+        reverse_proxy status-app:3001
+    }
+
+    handle /assets* {
+        reverse_proxy status-app:3001
+    }
+
+    handle /socket.io* {
+        reverse_proxy status-app:3001
+    }
+
+    handle /icon.svg {
+        reverse_proxy status-app:3001
+    }
+
+    handle_path /tools* {
+        reverse_proxy tools-app:8080
+    }
+
     handle {
-        respond "Reverse proxy actief. Ga naar /info/, /app/ of /notes/." 200
+        respond "Reverse proxy actief. Ga naar /info/, /app/, /notes/, /status/ of /tools/." 200
     }
 }

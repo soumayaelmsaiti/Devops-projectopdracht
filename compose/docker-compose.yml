@@ -10,6 +10,7 @@ volumes:
   caddy_config:
   notes_data:
   notes_db_data:
+  status_data:
 
 services:
   caddy:
@@ -77,3 +78,20 @@ services:
       - app_db_net
     depends_on:
       - notes-db
+
+  status-app:
+    image: louislam/uptime-kuma:1
+    container_name: status-app
+    restart: unless-stopped
+    volumes:
+      - status_data:/app/data
+    networks:
+      - proxy_net
+
+  tools-app:
+    image: adminer:4.8.1
+    container_name: tools-app
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - app_db_net
