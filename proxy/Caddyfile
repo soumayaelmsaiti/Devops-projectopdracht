@@ -8,8 +8,8 @@
 	}
 
 	handle_path /notes* {
-		reverse_proxy notes-app:80
-	}
+    reverse_proxy notes-app:8080
+}
 
 	handle {
 		respond "Reverse proxy actief. Ga naar /info/, /app/ of /notes/." 200
