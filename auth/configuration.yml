@@ -1,0 +1,39 @@
+server:
+  address: "tcp://:9091"
+
+log:
+  level: "info"
+
+identity_validation:
+  reset_password:
+    jwt_secret: "${AUTHELIA_JWT_SECRET}"
+
+authentication_backend:
+  file:
+    path: "/config/users_database.yml"
+
+access_control:
+  default_policy: "deny"
+  rules:
+    - domain: "localhost.localdomain"
+      resources:
+        - "^/info(/.*)?$"
+      policy: "bypass"
+    - domain: "localhost.localdomain"
+      policy: "one_factor"
+
+session:
+  name: "authelia_session"
+  secret: "${AUTHELIA_SESSION_SECRET}"
+  cookies:
+    - domain: "localhost.localdomain"
+      authelia_url: "https://localhost.localdomain/auth/"
+      same_site: "lax"
+storage:
+  encryption_key: "${AUTHELIA_STORAGE_ENCRYPTION_KEY}"
+  local:
+    path: "/config/db.sqlite3"
+
+notifier:
+  filesystem:
+    filename: "/config/notification.txt"

@@ -11,6 +11,7 @@ volumes:
   notes_data:
   notes_db_data:
   status_data:
+  authelia_data:
 
 services:
   caddy:
@@ -19,6 +20,7 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -95,3 +97,16 @@ services:
     networks:
       - proxy_net
       - app_db_net
+  authelia:
+    image: authelia/authelia:4.39.28
+    container_name: authelia
+    restart: unless-stopped
+    environment:
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET: ${AUTHELIA_JWT_SECRET}
+      AUTHELIA_SESSION_SECRET: ${AUTHELIA_SESSION_SECRET}
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: ${AUTHELIA_STORAGE_ENCRYPTION_KEY}
+    volumes:
+      - ../auth:/config
+      - authelia_data:/data
+    networks:
+      - proxy_net
