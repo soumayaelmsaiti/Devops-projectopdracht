@@ -1,8 +1,7 @@
 users:
   admin:
     displayname: "Beheerder"
-    password: "$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$9k8h7g6f5d4s3a2p1o0i9u8y7t6r5e4w3q2a1s0d9f"
-    #MIJN_WACHTWOORD OOK VOOR UPTIME KUMA
+    password: "$argon2id$v=19$m=65536,t=3,p=4$LPuY6HaGRZL73bwy5KCLcA$2/9sDATDRPnJLM1I8pXj8jXIuEe0vOy95yDYRFP5YdI"
     email: "admin@example.local"
     groups:
       - admins

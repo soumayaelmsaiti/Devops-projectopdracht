@@ -15,19 +15,19 @@ authentication_backend:
 access_control:
   default_policy: "deny"
   rules:
-    - domain: "localhost.localdomain"
+    - domain: "zimaos.localdomain"
       resources:
         - "^/info(/.*)?$"
       policy: "bypass"
-    - domain: "localhost.localdomain"
+    - domain: "zimaos.localdomain"
       policy: "one_factor"
 
 session:
   name: "authelia_session"
   secret: "${AUTHELIA_SESSION_SECRET}"
   cookies:
-    - domain: "localhost.localdomain"
-      authelia_url: "https://localhost.localdomain/auth/"
+    - domain: "zimaos.localdomain"
+      authelia_url: "https://zimaos.localdomain:8443/auth/"
       same_site: "lax"
 storage:
   encryption_key: "${AUTHELIA_STORAGE_ENCRYPTION_KEY}"
