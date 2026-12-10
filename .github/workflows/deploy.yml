@@ -1,0 +1,24 @@
+name: Deploy to ZimaOS
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.1.0
+        with:
+          host: ${{ secrets.ZIMAOS_HOST }}
+          username: ${{ secrets.ZIMAOS_USER }}
+          key: ${{ secrets.ZIMAOS_SSH_KEY }}
+          port: ${{ secrets.ZIMAOS_PORT }}
+          script: |
+            set -e
+            cd /DATA/projectDevops/Devops-projectopdracht
+            git pull origin main
+            sudo docker compose --env-file .env -f compose/docker-compose.yml up -d --build
+            sudo docker image prune -f
