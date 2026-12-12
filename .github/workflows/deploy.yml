@@ -24,6 +24,17 @@ jobs:
           script: |
             set -e
             cd /DATA/projectDevops/Devops-projectopdracht
-            git pull origin main
+
+            # Herstel eigenaarschap (containers schrijven soms als root in de repo-map)
+            docker run --rm -v "$PWD":/repo alpine:3.20 chown -R "$(id -u):$(id -g)" /repo
+
+            # Werkmap exact gelijkzetten met GitHub
+            git fetch origin main
+            git reset --hard origin/main
+
             docker compose --env-file .env -f compose/docker-compose.yml up -d --build
+
+            # Configbestanden worden alleen bij het starten gelezen
+            docker restart authelia caddy
+
             docker image prune -f
