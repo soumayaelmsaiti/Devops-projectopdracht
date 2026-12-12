@@ -1,0 +1,37 @@
+name: Diagnose server
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Toon status
+        uses: appleboy/ssh-action@v1.1.0
+        with:
+          host: ${{ secrets.ZIMAOS_HOST }}
+          username: ${{ secrets.ZIMAOS_USER }}
+          key: ${{ secrets.ZIMAOS_SSH_KEY }}
+          port: ${{ secrets.ZIMAOS_PORT }}
+          script: |
+            echo "=== containers ==="
+            docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+            echo "=== tailscale op de host ==="
+            (command -v tailscale && tailscale version | head -1 && tailscale status | head -5) || echo "geen tailscale op de host"
+            echo "=== tailscale in containers ==="
+            for c in $(docker ps --format '{{.Names}}' | grep -i tailscale || true); do
+              echo "container: $c"
+              docker inspect -f 'netwerk: {{.HostConfig.NetworkMode}}' $c
+              docker exec $c tailscale version | head -1
+              docker exec $c tailscale status | head -5
+              docker exec $c tailscale funnel status || true
+            done
+            echo "=== laatste logs ==="
+            docker logs --tail 25 caddy 2>&1 || true
+            docker logs --tail 25 authelia 2>&1 || true
