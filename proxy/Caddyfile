@@ -12,6 +12,7 @@
 	redir /app /app/ permanent
 	redir /status /status/ permanent
 	redir /info /info/ permanent
+    redir /tools /tools/ permanent
 
 	handle /auth {
 		reverse_proxy authelia:9091 {
@@ -44,7 +45,7 @@
 	}
 
 	@protected {
-		path /app* /notes* /status* /dashboard* /setup* /assets* /socket.io* /icon.svg
+		path /info* /app* /notes* /status* /tools* /dashboard* /setup* /assets* /socket.io* /icon.svg
 	}
 
 	handle @protected {
@@ -68,6 +69,11 @@
 
 		handle_path /status* {
 			reverse_proxy status-app:3001 {
+				import fwd
+			}
+		}
+        handle_path /tools* {
+			reverse_proxy tools-app:8080 {
 				import fwd
 			}
 		}

@@ -93,7 +93,6 @@ services:
     image: adminer:4.8.1
     container_name: tools-app
     restart: unless-stopped
-    profiles: ["admin"]
     networks:
       - proxy_net
       - app_db_net
