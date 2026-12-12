@@ -10,7 +10,7 @@ on:
       container:
         description: "Naam van de tailscale-container (leeg laten als Tailscale op de host draait)"
         required: false
-        default: ""
+        default: "tailscale"
 
 jobs:
   funnel:
