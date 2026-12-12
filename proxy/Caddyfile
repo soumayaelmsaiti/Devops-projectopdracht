@@ -2,29 +2,45 @@
 	auto_https off
 }
 
+# Vertel elke dienst dat de bezoeker via HTTPS en de publieke naam komt
+(fwd) {
+	header_up X-Forwarded-Proto https
+	header_up X-Forwarded-Host zimaos.tail98936c.ts.net
+}
+
 :80 {
 	redir /app /app/ permanent
 	redir /status /status/ permanent
 	redir /info /info/ permanent
 
 	handle /auth {
-		reverse_proxy authelia:9091
+		reverse_proxy authelia:9091 {
+			import fwd
+		}
 	}
 
 	handle /auth/* {
-		reverse_proxy authelia:9091
+		reverse_proxy authelia:9091 {
+			import fwd
+		}
 	}
 
 	handle /api/* {
-		reverse_proxy authelia:9091
+		reverse_proxy authelia:9091 {
+			import fwd
+		}
 	}
 
 	handle /static/* {
-		reverse_proxy authelia:9091
+		reverse_proxy authelia:9091 {
+			import fwd
+		}
 	}
 
 	handle_path /info* {
-		reverse_proxy info-site:80
+		reverse_proxy info-site:80 {
+			import fwd
+		}
 	}
 
 	@protected {
@@ -34,41 +50,56 @@
 	handle @protected {
 		forward_auth authelia:9091 {
 			uri /api/authz/forward-auth
-			header_up X-Forwarded-Proto https
-			header_up X-Forwarded-Host zimaos.tail98936c.ts.net
+			import fwd
 			copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
 		}
 
 		handle_path /app* {
-			reverse_proxy eigen-app:80
+			reverse_proxy eigen-app:80 {
+				import fwd
+			}
 		}
 
 		handle_path /notes* {
-			reverse_proxy notes-app:80
+			reverse_proxy notes-app:80 {
+				import fwd
+			}
 		}
 
 		handle_path /status* {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 
 		handle /dashboard* {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 
 		handle /setup* {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 
 		handle /assets* {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 
 		handle /socket.io* {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 
 		handle /icon.svg {
-			reverse_proxy status-app:3001
+			reverse_proxy status-app:3001 {
+				import fwd
+			}
 		}
 	}
 
