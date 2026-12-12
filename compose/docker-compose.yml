@@ -20,7 +20,6 @@ services:
     restart: unless-stopped
     ports:
       - "8088:80"
-      - "8443:443"
     volumes:
       - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -66,7 +65,7 @@ services:
     environment:
       PUID: 1000
       PGID: 1000
-      APP_URL: http://localhost/notes
+      APP_URL: https://zimaos.tail98936c.ts.net/notes
       APP_KEY: ${APP_KEY}
       DB_HOST: notes-db
       DB_PORT: 3306
@@ -94,6 +93,7 @@ services:
     image: adminer:4.8.1
     container_name: tools-app
     restart: unless-stopped
+    profiles: ["admin"]
     networks:
       - proxy_net
       - app_db_net
