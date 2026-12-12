@@ -1,0 +1,43 @@
+name: Funnel aan of uit
+
+on:
+  workflow_dispatch:
+    inputs:
+      actie:
+        description: "aan of uit"
+        required: true
+        default: "aan"
+      container:
+        description: "Naam van de tailscale-container (leeg laten als Tailscale op de host draait)"
+        required: false
+        default: ""
+
+jobs:
+  funnel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Funnel instellen
+        uses: appleboy/ssh-action@v1.1.0
+        env:
+          IN_ACTIE: ${{ inputs.actie }}
+          IN_CONTAINER: ${{ inputs.container }}
+        with:
+          host: ${{ secrets.ZIMAOS_HOST }}
+          username: ${{ secrets.ZIMAOS_USER }}
+          key: ${{ secrets.ZIMAOS_SSH_KEY }}
+          port: ${{ secrets.ZIMAOS_PORT }}
+          envs: IN_ACTIE,IN_CONTAINER
+          script: |
+            if [ -n "$IN_CONTAINER" ]; then TS="docker exec $IN_CONTAINER tailscale"; else TS="tailscale"; fi
+            if [ "$IN_ACTIE" = "uit" ]; then
+              $TS funnel reset
+            else
+              timeout 60 $TS funnel --bg 8088 || true
+            fi
+            echo "=== funnel status ==="
+            $TS funnel status
