@@ -2,6 +2,7 @@
 set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 set -a; source "$REPO_DIR/backup.env"; set +a
+umask 077
 
 RESTIC_IMAGE="restic/restic:0.17.3"
 STAGING="$BACKUP_ROOT/staging"
@@ -21,6 +22,7 @@ restic() {
 }
 
 mkdir -p "$STAGING"
+trap 'rm -f "$STAGING"/db-*.sql.gz' EXIT
 log "Databasedump"
 docker exec "$DB_CONTAINER" sh -c \
   'exec mariadb-dump --single-transaction --all-databases -uroot -p"${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}"' \
@@ -37,6 +39,10 @@ for repo in "${REPOS[@]}"; do
   restic "$repo" cat config >/dev/null 2>&1 || restic "$repo" init
   restic "$repo" backup --host zimaos --tag nightly "$STAGING" "${DIRS[@]}" "${VOL_PATHS[@]}"
   restic "$repo" forget --host zimaos --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+  if [ "$(date +%u)" = "7" ]; then
+    log "Integriteitscontrole $repo"
+    restic "$repo" check
+  fi
 done
 
 rm -f "$STAGING"/db-*.sql.gz
