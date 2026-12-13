@@ -1,6 +1,7 @@
 .env
-*.tar
-*.tar.gz
-*.enc
+backup.env
 backups/
 restore-test/
+node_modules/
+auth/db.sqlite3
+auth/notification.txt
