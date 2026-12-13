@@ -26,4 +26,19 @@ docker exec "$DB_CONTAINER" sh -c \
   'exec mariadb-dump --single-transaction --all-databases -uroot -p"${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}"' \
   | gzip > "$STAGING/db-$STAMP.sql.gz"
 gzip -t "$STAGING/db-$STAMP.sql.gz"
-[ "$(stat -c %s "$STAGING/db-$STAMP.sql.gz")"
+[ "$(stat -c %s "$STAGING/db-$STAMP.sql.gz")" -gt 1000 ] || { log "Dump te klein"; exit 1; }
+
+REPOS=("$LOCAL_REPO")
+[ -n "${RESTIC_REMOTE_REPO:-}" ] && REPOS+=("$RESTIC_REMOTE_REPO")
+
+read -r -a DIRS <<< "$DATA_DIRS"
+for repo in "${REPOS[@]}"; do
+  log "Backup naar $repo"
+  restic "$repo" cat config >/dev/null 2>&1 || restic "$repo" init
+  restic "$repo" backup --host zimaos --tag nightly "$STAGING" "${DIRS[@]}" "${VOL_PATHS[@]}"
+  restic "$repo" forget --host zimaos --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+done
+
+rm -f "$STAGING"/db-*.sql.gz
+if [ -n "${KUMA_PUSH_URL:-}" ]; then curl -fsS "$KUMA_PUSH_URL" >/dev/null || true; fi
+log "Klaar"
