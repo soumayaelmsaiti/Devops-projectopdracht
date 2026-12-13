@@ -12,6 +12,7 @@ volumes:
   notes_db_data:
   status_data:
   authelia_data:
+  eigen_data:
 
 services:
   caddy:
@@ -19,7 +20,7 @@ services:
     container_name: caddy
     restart: unless-stopped
     ports:
-      - "8088:80"
+      - "127.0.0.1:8088:80"
     volumes:
       - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -41,6 +42,8 @@ services:
       context: ../apps/eigen-app
     container_name: eigen-app
     restart: unless-stopped
+    volumes:
+      - eigen_data:/data
     networks:
       - proxy_net
 
@@ -55,6 +58,12 @@ services:
       MARIADB_PASSWORD: ${APP_DB_PASSWORD}
     volumes:
       - notes_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     networks:
       - app_db_net
 
@@ -78,10 +87,11 @@ services:
       - proxy_net
       - app_db_net
     depends_on:
-      - notes-db
+      notes-db:
+        condition: service_healthy
 
   status-app:
-    image: louislam/uptime-kuma:1
+    image: louislam/uptime-kuma:1.23.16
     container_name: status-app
     restart: unless-stopped
     volumes:
@@ -93,9 +103,12 @@ services:
     image: adminer:4.8.1
     container_name: tools-app
     restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: notes-db
     networks:
       - proxy_net
       - app_db_net
+
   authelia:
     image: authelia/authelia:4.39.28
     container_name: authelia
