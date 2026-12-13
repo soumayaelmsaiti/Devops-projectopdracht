@@ -1,4 +1,22 @@
-const STORAGE_KEY = "dagplanning_tijdlijn_v2";
+// er voor zorgen dat elke dag alles van de vorige verwijderd wordt
+function vandaagSleutel() {
+  const nu = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `dagplanning_${nu.getFullYear()}-${p(nu.getMonth() + 1)}-${p(nu.getDate())}`;
+}
+const STORAGE_KEY = vandaagSleutel();
+
+// Planning van vorige dagen opruimen
+try {
+  for (const sleutel of Object.keys(localStorage)) {
+    if (sleutel.startsWith("dagplanning_") && sleutel !== STORAGE_KEY) {
+      localStorage.removeItem(sleutel);
+    }
+  }
+} catch {
+  // localStorage niet beschikbaar: negeren
+}
+
 const START_UUR = 4; // 04:00
 const EIND_UUR = 24; // 24:00 (einde van de dag)
 const UUR_HOOGTE = 64; // px per uur (moet overeenkomen met --uur-hoogte in style.css)
@@ -253,7 +271,7 @@ form.addEventListener("submit", (e) => {
   }
 
   if (startMin < START_UUR * 60 || eindeMin > EIND_UUR * 60) {
-    foutMeldingEl.textContent = "Kies een tijd tussen 00:00 en 23:59.";
+    foutMeldingEl.textContent = "Kies een begintijd vanaf 04:00.";
     return;
   }
 

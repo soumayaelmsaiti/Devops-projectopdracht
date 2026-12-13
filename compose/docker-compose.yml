@@ -12,7 +12,6 @@ volumes:
   notes_db_data:
   status_data:
   authelia_data:
-  eigen_data:
 
 services:
   caddy:
@@ -42,8 +41,6 @@ services:
       context: ../apps/eigen-app
     container_name: eigen-app
     restart: unless-stopped
-    volumes:
-      - eigen_data:/data
     networks:
       - proxy_net
 
@@ -59,7 +56,7 @@ services:
     volumes:
       - notes_db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
