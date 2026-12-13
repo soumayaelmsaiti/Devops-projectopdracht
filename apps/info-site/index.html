@@ -36,8 +36,10 @@
             <td>Eigen app</td>
             <td>/app/</td>
             <td>
-              Eigen dagplanning-webapp met Dockerfile voor een overzichtelijke
-              dagtijdlijn, prioriteiten en taken die ik zelf gebruik.
+              Eigen dagplanning-webapp (HTML, CSS en JavaScript in een
+              nginx-container) voor een dagtijdlijn met prioriteiten. De app
+              bewaart niets op de server: de planning staat alleen in de browser
+              en begint elke dag opnieuw, zodat er niets te back-uppen valt.
             </td>
           </tr>
           <tr>
@@ -76,7 +78,95 @@
           </tr>
         </table>
       </section>
-
+      <section>
+        <h2>Schema</h2>
+        <svg
+          viewBox="0 0 760 340"
+          role="img"
+          aria-label="Schema van de diensten en netwerken"
+          style="max-width: 100%; background: white; border: 1px solid #ccc"
+        >
+          <defs>
+            <marker
+              id="pijl"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="#555" />
+            </marker>
+          </defs>
+          <g
+            font-family="Arial, sans-serif"
+            font-size="13"
+            text-anchor="middle"
+            fill="#222"
+            stroke="#555"
+          >
+            <rect x="20" y="150" width="110" height="40" fill="#eef" />
+            <rect x="160" y="150" width="130" height="40" fill="#eef" />
+            <rect x="320" y="150" width="110" height="40" fill="#fed" />
+            <rect
+              x="470"
+              y="10"
+              width="150"
+              height="315"
+              fill="none"
+              stroke-dasharray="6 4"
+            />
+            <rect
+              x="640"
+              y="180"
+              width="110"
+              height="110"
+              fill="none"
+              stroke-dasharray="6 4"
+            />
+            <rect x="485" y="40" width="120" height="34" fill="#efe" />
+            <rect x="485" y="90" width="120" height="34" fill="#efe" />
+            <rect x="485" y="140" width="120" height="34" fill="#efe" />
+            <rect x="485" y="190" width="120" height="34" fill="#efe" />
+            <rect x="485" y="240" width="120" height="34" fill="#efe" />
+            <rect x="485" y="280" width="120" height="34" fill="#efe" />
+            <rect x="650" y="215" width="90" height="34" fill="#fee" />
+          </g>
+          <g
+            font-family="Arial, sans-serif"
+            font-size="13"
+            text-anchor="middle"
+            fill="#222"
+          >
+            <text x="75" y="175">Internet</text>
+            <text x="225" y="175">Tailscale Funnel</text>
+            <text x="375" y="175">Caddy :8088</text>
+            <text x="545" y="26" font-size="12">proxy_net</text>
+            <text x="545" y="62">Authelia</text>
+            <text x="545" y="112">info-site</text>
+            <text x="545" y="162">eigen-app</text>
+            <text x="545" y="212">notes-app</text>
+            <text x="545" y="262">status-app</text>
+            <text x="545" y="302">tools-app</text>
+            <text x="695" y="196" font-size="12">app_db_net</text>
+            <text x="695" y="209" font-size="12">(intern)</text>
+            <text x="695" y="237">notes-db</text>
+          </g>
+          <g stroke="#555" stroke-width="1.5" marker-end="url(#pijl)">
+            <line x1="130" y1="170" x2="158" y2="170" />
+            <line x1="290" y1="170" x2="318" y2="170" />
+            <line x1="430" y1="170" x2="468" y2="170" />
+            <line x1="605" y1="207" x2="648" y2="226" />
+            <line x1="605" y1="297" x2="648" y2="240" />
+          </g>
+        </svg>
+        <p>
+          Caddy vraagt voor elke beschermde route eerst aan Authelia of de
+          gebruiker is ingelogd (<code>forward_auth</code>). De database is
+          enkel bereikbaar via het interne netwerk.
+        </p>
+      </section>
       <section>
         <h2>Netwerken</h2>
         <p>
@@ -115,13 +205,17 @@
       <section>
         <h2>Backups</h2>
         <p>
-          Elke nacht om 03:00 draait
-          <code>/DATA/scripts/backup-zimaos.sh</code> via <code>cron</code> met
-          logging. Het script maakt een database-dump en volume-archief, bewaart
-          een lokale kopie op de server en maakt ook een versleutelde kopie met
-          <code>gpg</code> via een tijdelijke
-          <code>alpine:3.20</code>-container. Het terugzetten van een backup heb
-          ik effectief getest in een aparte testomgeving.
+          Elke nacht om 03:00 start <code>cron</code> het script
+          <code>scripts/backup.sh</code>. Dat maakt een dump van de
+          BookStack-database en bewaart die samen met de Docker-volumes
+          (BookStack, Uptime Kuma en Authelia) en de configuratie in een met
+          <code>restic</code> versleutelde repository. De data gaat naar een
+          lokale repository op de server en naar externe opslag. Er worden 7
+          dagelijkse, 4 wekelijkse en 6 maandelijkse snapshots bewaard en
+          <code>restic check</code> controleert elke week de integriteit. Elke
+          zondag zet <code>scripts/restore-test.sh</code> de laatste backup
+          terug in een tijdelijke testomgeving en vergelijkt bestanden en
+          databasetabellen met de live omgeving.
         </p>
       </section>
 
