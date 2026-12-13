@@ -27,32 +27,52 @@
           <tr>
             <td>Info-site</td>
             <td>/info/</td>
-            <td>VUL IN</td>
+            <td>
+              Statische overzichtspagina om de architectuur, netwerken, keuzes,
+              backups en automatisering van mijn setup uit te leggen.
+            </td>
           </tr>
           <tr>
             <td>Eigen app</td>
             <td>/app/</td>
-            <td>VUL IN</td>
+            <td>
+              Eigen dagplanning-webapp met Dockerfile voor een overzichtelijke
+              dagtijdlijn, prioriteiten en taken die ik zelf gebruik.
+            </td>
           </tr>
           <tr>
             <td>BookStack</td>
             <td>/notes/</td>
-            <td>VUL IN</td>
+            <td>
+              Notitie- en documentatie-app gekoppeld aan een eigen database (los
+              van authenticatie) om projectnotities en handleidingen bij te
+              houden.
+            </td>
           </tr>
           <tr>
             <td>Uptime Kuma</td>
             <td>/status/</td>
-            <td>VUL IN</td>
+            <td>
+              Monitoringdienst om snel te zien of mijn diensten en endpoints
+              online en bereikbaar zijn.
+            </td>
           </tr>
           <tr>
             <td>Adminer</td>
             <td>/tools/</td>
-            <td>VUL IN</td>
+            <td>
+              Lichtgewicht webtool om de applicatiedatabase intern te
+              inspecteren en te beheren zonder dat de database zelf publiek
+              staat.
+            </td>
           </tr>
           <tr>
             <td>Authelia</td>
             <td>/auth/</td>
-            <td>VUL IN</td>
+            <td>
+              Centrale authenticatielaag (SSO) zodat persoonlijke en beheer-
+              diensten worden afgeschermd met een login.
+            </td>
           </tr>
         </table>
       </section>
@@ -60,40 +80,60 @@
       <section>
         <h2>Netwerken</h2>
         <p>
-          VUL IN: welke netwerken je hebt, welke containers erin zitten en
-          waarom de database in een apart netwerk staat.
+          Ik werk met gescheiden Docker-netwerken zodat diensten enkel kunnen
+          communiceren met wat ze nodig hebben. Het proxy-netwerk verbindt Caddy
+          met de webdiensten, terwijl de applicatiedatabase in een apart intern
+          netwerk zit (los van authenticatie) en niet rechtstreeks vanaf buiten
+          of via het publieke proxy-netwerk bereikbaar is.
         </p>
       </section>
 
       <section>
         <h2>Authenticatie</h2>
         <p>
-          VUL IN: leg uit hoe Caddy en Authelia samenwerken en welke paden
-          zonder login bereikbaar zijn.
+          Caddy stuurt binnenkomend verkeer voor afgeschermde routes via
+          <code>forward_auth</code> langs Authelia. Als een gebruiker nog niet
+          is aangemeld, wordt die naar de login van Authelia gestuurd; na een
+          geldige login (met single sign-on) laat Caddy het verzoek door naar de
+          achterliggende dienst. Publieke informatie zoals
+          <code>/info/</code> en de loginroute zelf blijven bereikbaar zonder
+          vooraf ingelogd te zijn.
         </p>
       </section>
 
       <section>
         <h2>Uitrol</h2>
         <p>
-          VUL IN: wat gebeurt er als je naar GitHub pusht? (GitHub Actions,
-          Tailscale, SSH, git pull, docker compose up).
+          Wanneer ik wijzigingen naar de <code>main</code>-branch op GitHub
+          push, start een GitHub Actions-workflow. Die verbindt via Tailscale en
+          SSH met mijn ZimaOS-server, haalt de nieuwste code op met
+          <code>git pull</code> en rolt de stack opnieuw uit met
+          <code>docker compose up -d</code> (inclusief build waar nodig).
         </p>
       </section>
 
       <section>
         <h2>Backups</h2>
         <p>
-          VUL IN: wat wordt er bewaard, hoe vaak, waar komt de kopie terecht en
-          hoe heb je het terugzetten getest.
+          Elke nacht om 03:00 draait
+          <code>/DATA/scripts/backup-zimaos.sh</code> via <code>cron</code> met
+          logging. Het script maakt een database-dump en volume-archief, bewaart
+          een lokale kopie op de server en maakt ook een versleutelde kopie met
+          <code>gpg</code> via een tijdelijke
+          <code>alpine:3.20</code>-container. Het terugzetten van een backup heb
+          ik effectief getest in een aparte testomgeving.
         </p>
       </section>
 
       <section>
         <h2>Veiligheid</h2>
         <p>
-          VUL IN: waar staan je geheimen, welke poorten staan open en wat heb je
-          afgeschermd.
+          Gevoelige waarden en wachtwoorden staan in server-side
+          <code>.env</code>-bestanden en niet in Git (<code>.env</code> staat in
+          <code>.gitignore</code> en <code>.env.example</code> bevat enkel
+          placeholders). Databases en interne netwerken zijn afgeschermd van het
+          publieke netwerk, beheer op afstand verloopt via Tailscale en SSH, en
+          enkel de noodzakelijke poorten staan open.
         </p>
       </section>
     </main>
