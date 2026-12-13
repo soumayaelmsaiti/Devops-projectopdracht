@@ -1,21 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+set -a; source "$REPO_DIR/backup.env"; set +a
 
-TIMESTAMP=$(date +"%Y-%m-%d_%H-%M")
-LOCAL_DIR="/DATA/backups/local/$TIMESTAMP"
-EXT_DIR="/DATA/backups/external-encrypted"
-PASSPHRASE_FILE="/DATA/.backup_passphrase"
+RESTIC_IMAGE="restic/restic:0.17.3"
+STAGING="$BACKUP_ROOT/staging"
+LOCAL_REPO="$BACKUP_ROOT/restic-repo"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+log() { echo "[$(date '+%F %T')] $*"; }
 
-mkdir -p "$LOCAL_DIR" "$EXT_DIR"
+VOL_ARGS=(); VOL_PATHS=()
+for v in $VOLUMES; do VOL_ARGS+=(-v "$v:/volumes/$v:ro"); VOL_PATHS+=("/volumes/$v"); done
 
-# Database-dump van notes-db maken
-set -a && source /DATA/projectDevops/Devops-projectopdracht/.env && set +a && docker exec -e MYSQL_PWD="$APP_DB_ROOT_PASSWORD" notes-db mariadb-dump -u root --all-databases > "$LOCAL_DIR/notes-db.sql"
+restic() {
+  local repo="$1"; shift
+  docker run --rm --network host \
+    -e RESTIC_PASSWORD -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+    -v /DATA:/DATA:ro -v "$BACKUP_ROOT:$BACKUP_ROOT" "${VOL_ARGS[@]}" \
+    "$RESTIC_IMAGE" -r "$repo" "$@"
+}
 
-# Volume-/configuratiemap inpakken
-tar -czf "$LOCAL_DIR/volumes.tar.gz" -C /DATA tailscale
-
-# Versleutelde kopie maken in externe backupmap
-docker run --rm -v /DATA/backups:/backups -v /DATA/.backup_passphrase:/run/secret:ro alpine:3.20 sh -c "apk add --no-cache gnupg >/dev/null && tar -czf - -C "/backups/local/$TIMESTAMP" . | gpg --batch --yes --passphrase-file /run/secret -c -o "/backups/external-encrypted/backup_${TIMESTAMP}.tar.gz.gpg""
-
-# Lokale backups ouder dan 7 dagen opruimen
-find /DATA/backups/local -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} +
+mkdir -p "$STAGING"
+log "Databasedump"
+docker exec "$DB_CONTAINER" sh -c \
+  'exec mariadb-dump --single-transaction --all-databases -uroot -p"${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}"' \
+  | gzip > "$STAGING/db-$STAMP.sql.gz"
+gzip -t "$STAGING/db-$STAMP.sql.gz"
+[ "$(stat -c %s "$STAGING/db-$STAMP.sql.gz")"
