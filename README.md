@@ -3,6 +3,8 @@
 Self-hosted omgeving op een ZimaOS-server, publiek bereikbaar via Tailscale Funnel (HTTPS).
 Een Caddy-reverse-proxy zet de diensten online onder paden, Authelia zorgt voor SSO.
 
+URL: https://zimaos.tail98936c.ts.net/info/
+
 ## Architectuur
 
 ```mermaid
@@ -34,25 +36,48 @@ BookStack en Adminer).
 | `scripts/`           | backup, restore-test, cron-installatie                       |
 | `.github/workflows/` | CI/CD                                                        |
 
-## Eerste installatie op een lege server
-
-1. Installeer Docker en Tailscale; zet Funnel aan voor poort 8088.
-2. `git clone` de repo naar `/DATA/projectDevops/Devops-projectopdracht`.
-3. Kopieer `.env.example` naar `.env` en vul sterke waarden in
-   (`node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`).
-4. Kopieer `backup.env.example` naar `backup.env` en vul in.
-5. Start: `docker compose --env-file .env -f compose/docker-compose.yml up -d --build`
-6. Plan de backups: `./scripts/install-cron.sh`
-
-## Secrets
-
-`.env` en `backup.env` staan niet in Git. Het restic-wachtwoord staat ook in een wachtwoordmanager.
-
 ## Eigen app
 
 De dagplanning bewaart niets op de server: de blokken staan per dag in de browser
 (`localStorage`) en de planning start elke dag leeg. Daarom is er geen database of backup
 voor nodig.
+
+## Secrets en configuratie
+
+De echte waarden staan nooit in Git. Voorbeeldbestanden met placeholders staan in de repo:
+
+| Bestand      | Voorbeeld            | Waar het staat                     |
+| ------------ | -------------------- | ---------------------------------- |
+| `.env`       | `.env.example`       | op de server, hoofdmap van de repo |
+| `backup.env` | `backup.env.example` | op de server, hoofdmap van de repo |
+
+Alle geheimen genereer je met:
+`node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
+`APP_KEY` (BookStack) is `base64:` gevolgd door de uitvoer van `openssl rand -base64 32`.
+
+GitHub Actions secrets (repo, Settings, Secrets and variables, Actions):
+
+| Naam             | Betekenis                          |
+| ---------------- | ---------------------------------- |
+| `TS_AUTHKEY`     | Tailscale-authkey voor de pipeline |
+| `ZIMAOS_HOST`    | Tailscale-naam of IP van de server |
+| `ZIMAOS_USER`    | SSH-gebruiker                      |
+| `ZIMAOS_SSH_KEY` | private SSH-sleutel                |
+| `ZIMAOS_PORT`    | SSH-poort                          |
+
+## Manuele stappen (eenmalig)
+
+1. Tailscale installeren op de server en Funnel aanzetten
+   (workflow _Funnel aan of uit_ of `tailscale funnel --bg 8088`).
+2. Repo klonen, `.env` en `backup.env` aanmaken uit de voorbeeldbestanden.
+3. Eerste start: `docker compose --env-file .env -f compose/docker-compose.yml up -d --build`.
+4. Authelia-gebruikers toevoegen in `auth/users_database.yml`. Hash maken met:
+   `docker run --rm authelia/authelia:4.39.28 authelia crypto hash generate argon2 --password '<wachtwoord>'`
+5. BookStack: inloggen met de standaardgegevens van de installatie en meteen een nieuw wachtwoord instellen.
+6. Uptime Kuma: bij het eerste bezoek aan `/status/` een beheerdersaccount aanmaken en monitors toevoegen.
+7. Backups plannen met `./scripts/install-cron.sh` en één keer `./scripts/restore-test.sh` draaien.
+
+De inloggegevens voor de beoordeling staan in de inzending, niet in deze repo.
 
 ## Deploy
 
