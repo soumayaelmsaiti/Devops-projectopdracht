@@ -2,195 +2,109 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZimaOS Self-Hosted Setup — Architectuur &amp; Overzicht</title>
-    <style>
-      :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #e2e8f0;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-        --border: #334155;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        padding: 32px 20px;
-        font-family:
-          system-ui,
-          -apple-system,
-          Segoe UI,
-          Roboto,
-          sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-      }
-      .container {
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      h1,
-      h2,
-      h3 {
-        color: #f8fafc;
-        margin-top: 0;
-      }
-      h2 {
-        margin-top: 32px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--border);
-      }
-      p,
-      li {
-        color: var(--text);
-      }
-      .muted {
-        color: var(--muted);
-      }
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 20px;
-        margin-top: 16px;
-      }
-      pre {
-        background: #0b1120;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 16px;
-        overflow-x: auto;
-        color: #bae6fd;
-        font-size: 0.9rem;
-      }
-      code {
-        background: #0b1120;
-        padding: 2px 6px;
-        border-radius: 4px;
-        color: #7dd3fc;
-        font-size: 0.9em;
-      }
-      ul {
-        padding-left: 20px;
-      }
-      li {
-        margin-bottom: 8px;
-      }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mijn self-hosted setup</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>Self-Hosted DevOps Setup op ZimaOS</h1>
-      <p class="muted">
-        Overzicht van de architectuur, gescheiden Docker-netwerken, gekozen
-        diensten, authenticatie, geautomatiseerde backups met restore-test en
-        CI/CD-deployment via GitHub Actions.
+    <header>
+      <h1>Mijn self-hosted setup</h1>
+      <p>
+        Alles draait op een ZimaOS-server die ik zelf beheer. Een reverse proxy
+        (Caddy) zet mijn diensten online en Authelia zorgt voor de login.
       </p>
+    </header>
 
-      <h2>1. Schema van diensten en netwerken</h2>
-      <div class="card">
-        <pre>
-[Client / Browser / Tailscale]
-             │
-             ▼  (HTTPS / Poorten &amp; Tailscale)
-        [tailscale] (host netwerk)
-             │
-             ▼
-         [caddy]  ──(Reverse Proxy &amp; Authelia forward_auth)──▶ [authelia] (SSO)
-             │
-    ┌────────┴───────────────────────────────────┐
-    ▼  (proxy_net)                               ▼  (app_db_net - intern)
- [info-site] (statische info)                 [notes-db] (MariaDB - niet publiek)
- [eigen-app] (dagplanning + Dockerfile)          ▲
- [notes-app] (BookStack) ────────────────────────┘
- [status-app] (monitoring)
+    <main>
+      <section>
+        <h2>Schema</h2>
+        <img src="schema.png" alt="Schema van mijn setup" />
+      </section>
 
-[GitHub Push naar main] ──▶ [GitHub Actions] ──▶ [Tailscale + SSH op ZimaOS]
-                                                         │
-                                                         ▼
-                                            git pull + docker compose up -d --build
+      <section>
+        <h2>Diensten</h2>
+        <table>
+          <tr>
+            <th>Dienst</th>
+            <th>Adres</th>
+            <th>Waarom</th>
+          </tr>
+          <tr>
+            <td>Info-site</td>
+            <td>/info/</td>
+            <td>VUL IN</td>
+          </tr>
+          <tr>
+            <td>Eigen app</td>
+            <td>/app/</td>
+            <td>VUL IN</td>
+          </tr>
+          <tr>
+            <td>BookStack</td>
+            <td>/notes/</td>
+            <td>VUL IN</td>
+          </tr>
+          <tr>
+            <td>Uptime Kuma</td>
+            <td>/status/</td>
+            <td>VUL IN</td>
+          </tr>
+          <tr>
+            <td>Adminer</td>
+            <td>/tools/</td>
+            <td>VUL IN</td>
+          </tr>
+          <tr>
+            <td>Authelia</td>
+            <td>/auth/</td>
+            <td>VUL IN</td>
+          </tr>
+        </table>
+      </section>
 
-[Cron 03:00] ──▶ /DATA/scripts/backup-zimaos.sh
-                     ├── Lokale backup: /DATA/backups/local/&lt;timestamp&gt;/ (notes-db.sql + volumes)
-                     └── Versleutelde kopie (tijdelijke alpine:3.20 container + gpg)
-                     └── Restore-test geverifieerd naar /tmp/restore-test
-      </pre
-        >
-      </div>
+      <section>
+        <h2>Netwerken</h2>
+        <p>
+          VUL IN: welke netwerken je hebt, welke containers erin zitten en
+          waarom de database in een apart netwerk staat.
+        </p>
+      </section>
 
-      <h2>2. Waarom deze diensten en keuzes?</h2>
-      <div class="card">
-        <ul>
-          <li>
-            <strong><code>caddy</code> (Reverse proxy):</strong> Stuurt verkeer
-            centraal door naar de juiste containers en regelt TLS/HTTPS en
-            authenticatie-middleware.
-          </li>
-          <li>
-            <strong><code>authelia</code> (Authenticatie / SSO):</strong>
-            Schermt diensten af zodat niet zomaar iedereen bij persoonlijke
-            tools of applicaties kan.
-          </li>
-          <li>
-            <strong><code>info-site</code> (Statische setup-pagina):</strong>
-            Geeft een duidelijk overzicht van de architectuur, netwerken,
-            motivatie per dienst, backups en automatisering.
-          </li>
-          <li>
-            <strong
-              ><code>eigen-app</code> (Eigen applicatie met Dockerfile):</strong
-            >
-            Zelfgemaakte dagplanning-webapp voor een dagtijdlijn, prioriteiten
-            en overzicht van taken.
-          </li>
-          <li>
-            <strong
-              ><code>notes-app</code> + <code>notes-db</code> (Dienst met aparte
-              database):</strong
-            >
-            Notitie-/kennisbankapplicatie gekoppeld aan een aparte SQL-database
-            op het interne netwerk <code>app_db_net</code> (los van
-            authenticatie en niet publiek bereikbaar).
-          </li>
-          <li>
-            <strong
-              ><code>status-app</code> en overige diensten
-              (<code>tools-app</code>, <code>jellyfin</code>):</strong
-            >
-            Praktische diensten voor monitoring, hulpmiddelen, media en veilige
-            netwerktoegang op eigen hardware.
-          </li>
-        </ul>
-      </div>
+      <section>
+        <h2>Authenticatie</h2>
+        <p>
+          VUL IN: leg uit hoe Caddy en Authelia samenwerken en welke paden
+          zonder login bereikbaar zijn.
+        </p>
+      </section>
 
-      <h2>3. Hygiëne, backups en CI/CD</h2>
-      <div class="card">
-        <ul>
-          <li>
-            <strong>Geheimen &amp; netwerkscheiding:</strong> Gevoelige waarden
-            staan in het lokale <code>.env</code>-bestand (uitgesloten via
-            <code>.gitignore</code>, met placeholders in
-            <code>.env.example</code>) en interne databases zijn afgeschermd van
-            het publieke netwerk.
-          </li>
-          <li>
-            <strong>Backups &amp; geteste restore:</strong> Een script op ZimaOS
-            maakt een database-dump en volume-archief, bewaart een lokale kopie,
-            versleutelt via een tijdelijke <code>alpine:3.20</code>-container
-            met <code>gpg</code>, draait via <code>cron</code> en is getest via
-            een restore naar <code>/tmp/restore-test</code>.
-          </li>
-          <li>
-            <strong>Automatische deployment:</strong> Een push naar
-            <code>main</code> triggert GitHub Actions om via Tailscale en SSH op
-            ZimaOS te pullen en de compose-stack bij te werken.
-          </li>
-        </ul>
-      </div>
-    </div>
+      <section>
+        <h2>Uitrol</h2>
+        <p>
+          VUL IN: wat gebeurt er als je naar GitHub pusht? (GitHub Actions,
+          Tailscale, SSH, git pull, docker compose up).
+        </p>
+      </section>
+
+      <section>
+        <h2>Backups</h2>
+        <p>
+          VUL IN: wat wordt er bewaard, hoe vaak, waar komt de kopie terecht en
+          hoe heb je het terugzetten getest.
+        </p>
+      </section>
+
+      <section>
+        <h2>Veiligheid</h2>
+        <p>
+          VUL IN: waar staan je geheimen, welke poorten staan open en wat heb je
+          afgeschermd.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Gemaakt voor het vak DevOps.</p>
+    </footer>
   </body>
 </html>
