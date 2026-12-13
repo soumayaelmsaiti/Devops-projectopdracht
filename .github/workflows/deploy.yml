@@ -66,5 +66,15 @@ jobs:
 
             docker image prune -f
 
-            # Smoke test: de reverse proxy moet de infopagina teruggeven
-            curl -fsS --retry 10 --retry-delay 3 --retry-connrefused -o /dev/null http://127.0.0.1:8088/info/
+            # Smoke test: wacht tot Caddy na de herstart antwoordt
+            for i in $(seq 1 20); do
+              if curl -fsS -o /dev/null http://127.0.0.1:8088/info/; then
+                echo "Smoke test geslaagd"
+                exit 0
+              fi
+              echo "Nog niet klaar ($i/20)..."
+              sleep 3
+            done
+            echo "Smoke test mislukt"
+            docker logs caddy --tail 30
+            exit 1
