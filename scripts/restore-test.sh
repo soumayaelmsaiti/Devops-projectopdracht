@@ -33,9 +33,10 @@ for d in $DATA_DIRS; do
   [ "$n" -gt 0 ] || { echo "FOUT: $d leeg"; exit 1; }
 done
 for v in $VOLUMES; do
-  n=$(asroot "find '$TARGET/volumes/$v' -type f | wc -l")
-  echo "  volume $v: $n bestanden"
-  [ "$n" -gt 0 ] || { echo "FOUT: volume $v leeg"; exit 1; }
+  n=$(docker run --rm -v "$BACKUP_ROOT:$BACKUP_ROOT:ro" alpine:3.20 sh -c "find '$TARGET/volumes/$v' -type f | wc -l")
+  live=$(docker run --rm -v "$v:/v:ro" alpine:3.20 sh -c "find /v -type f | wc -l")
+  echo "  volume $v: hersteld=$n live=$live bestanden"
+  if [ "$n" -eq 0 ] && [ "$live" -gt 0 ]; then echo "FOUT: volume $v mist in de backup"; exit 1; fi
 done
 
 DUMP="$(asroot "find '$TARGET' -name 'db-*.sql.gz' | sort | tail -1")"
