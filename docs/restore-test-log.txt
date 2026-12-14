@@ -1,0 +1,12 @@
+Snapshot terugzetten uit /DATA/backups/restic-repo
+restoring snapshot 1971a77e of [/DATA/backups/staging /DATA/projectDevops/Devops-projectopdracht/auth /DATA/projectDevops/Devops-projectopdracht/.env /volumes/compose_authelia_data /volumes/compose_notes_data /volumes/compose_status_data /volumes/compose_caddy_data] at 2026-12-13 15:27:13.82550717 +0000 UTC by root@zimaos to /DATA/backups/restore-test
+Summary: Restored 79 files/dirs (5.386 MiB) in 0:00
+  /DATA/projectDevops/Devops-projectopdracht/auth: 4 bestanden
+  /DATA/projectDevops/Devops-projectopdracht/.env: 1 bestanden
+  volume compose_authelia_data: hersteld=0 live=0 bestanden
+  volume compose_notes_data: hersteld=20 live=20 bestanden
+  volume compose_status_data: hersteld=3 live=3 bestanden
+  volume compose_caddy_data: hersteld=9 live=9 bestanden
+  databasedump: /DATA/backups/restore-test/DATA/backups/staging/db-20261213-152704.sql.gz
+  tabellen: live=38 hersteld=38
+RESTORE-TEST GESLAAGD
