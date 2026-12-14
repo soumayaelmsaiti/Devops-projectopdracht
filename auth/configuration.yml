@@ -19,7 +19,7 @@ access_control:
       resources:
         - "^/tools(/.*)?$"
       subject: "group:admins"
-      policy: "two_factor"
+      policy: "one_factor"
     - domain: "zimaos.tail98936c.ts.net"
       resources:
         - "^/tools(/.*)?$"
