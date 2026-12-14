@@ -1,7 +1,9 @@
 # DevOps projectopdracht: self-hosted setup
 
+# DevOps projectopdracht: self-hosted setup
+
 Self-hosted omgeving op een ZimaOS-server, publiek bereikbaar via Tailscale Funnel (HTTPS).
-Een Caddy-reverse-proxy zet de diensten online onder paden, Authelia zorgt voor SSO.
+Een Caddy-reverse-proxy zet de diensten online onder paden en Authelia zorgt voor centrale authenticatie (SSO) over alle diensten.
 
 URL: https://zimaos.tail98936c.ts.net/info/
 
