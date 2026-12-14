@@ -1,7 +1,5 @@
 # DevOps projectopdracht: self-hosted setup
 
-# DevOps projectopdracht: self-hosted setup
-
 Self-hosted omgeving op een ZimaOS-server, publiek bereikbaar via Tailscale Funnel (HTTPS).
 Een Caddy-reverse-proxy zet de diensten online onder paden en Authelia zorgt voor centrale authenticatie (SSO) over alle diensten.
 
@@ -14,12 +12,12 @@ flowchart LR
   internet((Internet)) --> funnel[Tailscale Funnel]
   funnel --> caddy[Caddy :8088]
   caddy -->|forward_auth| authelia[Authelia]
-  caddy --> info[/info/ statisch]
-  caddy --> app[/app/ eigen app]
-  caddy --> notes[/notes/ BookStack]
-  caddy --> status[/status/ Uptime Kuma]
-  caddy --> tools[/tools/ Adminer]
-  notes --> db[(notes-db MariaDB)]
+  caddy --> info["/info/ statisch"]
+  caddy --> app["/app/ eigen app"]
+  caddy --> notes["/notes/ BookStack"]
+  caddy --> status["/status/ Uptime Kuma"]
+  caddy --> tools["/tools/ Adminer"]
+  notes --> db[("notes-db MariaDB")]
   tools --> db
 ```
 
