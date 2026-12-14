@@ -16,7 +16,7 @@
 	redir /app /app/ permanent
 	redir /status /status/ permanent
 	redir /info /info/ permanent
-    redir /tools /tools/ permanent
+	redir /tools /tools/ permanent
 
 	handle /auth {
 		reverse_proxy authelia:9091 {
@@ -76,7 +76,7 @@
 				import fwd
 			}
 		}
-        handle_path /tools* {
+		handle_path /tools* {
 			reverse_proxy tools-app:8080 {
 				import fwd
 			}
