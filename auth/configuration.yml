@@ -19,7 +19,7 @@ access_control:
       resources:
         - "^/tools(/.*)?$"
       subject: "group:admins"
-      policy: "one_factor"
+      policy: "two_factor"
     - domain: "zimaos.tail98936c.ts.net"
       resources:
         - "^/tools(/.*)?$"
@@ -42,3 +42,5 @@ storage:
 notifier:
   filesystem:
     filename: "/data/notification.txt"
+totp:
+  issuer: "zimaos.tail98936c.ts.net"
