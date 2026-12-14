@@ -43,7 +43,7 @@
 	}
 
 	handle_path /info* {
-		reverse_proxy info-site:80 {
+		reverse_proxy info-site:8080 {
 			import fwd
 		}
 	}
@@ -60,7 +60,7 @@
 		}
 
 		handle_path /app* {
-			reverse_proxy eigen-app:80 {
+			reverse_proxy eigen-app:8080 {
 				import fwd
 			}
 		}
