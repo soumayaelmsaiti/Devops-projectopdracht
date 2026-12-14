@@ -2,7 +2,6 @@
 	auto_https off
 }
 
-# Vertel elke dienst dat de bezoeker via HTTPS en de publieke naam komt
 (fwd) {
 	header_up X-Forwarded-Proto https
 	header_up X-Forwarded-Host zimaos.tail98936c.ts.net
@@ -13,11 +12,13 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 	}
+
 	redir /app /app/ permanent
 	redir /status /status/ permanent
 	redir /info /info/ permanent
 	redir /tools /tools/ permanent
 
+	# Authelia loginportaal en benodigde endpoints blijven bereikbaar om in te loggen
 	handle /auth {
 		reverse_proxy authelia:9091 {
 			import fwd
@@ -42,12 +43,7 @@
 		}
 	}
 
-	handle_path /info* {
-		reverse_proxy info-site:8080 {
-			import fwd
-		}
-	}
-
+	# Alles hieronder (inclusief /info/) vereist een geldige Authelia-sessie
 	@protected {
 		path /info* /app* /notes* /status* /tools* /dashboard* /setup* /assets* /socket.io* /icon.svg
 	}
@@ -57,6 +53,12 @@
 			uri /api/authz/forward-auth
 			import fwd
 			copy_headers Remote-User Remote-Groups Remote-Name Remote-Email
+		}
+
+		handle_path /info* {
+			reverse_proxy info-site:8080 {
+				import fwd
+			}
 		}
 
 		handle_path /app* {
@@ -76,6 +78,7 @@
 				import fwd
 			}
 		}
+
 		handle_path /tools* {
 			reverse_proxy tools-app:8080 {
 				import fwd

@@ -68,7 +68,7 @@ jobs:
 
             # Smoke test: wacht tot Caddy na de herstart antwoordt
             for i in $(seq 1 20); do
-              if curl -fsS -o /dev/null http://127.0.0.1:8088/info/; then
+              if curl -fsS -o /dev/null http://127.0.0.1:8088/auth/; then
                 echo "Smoke test geslaagd"
                 exit 0
               fi

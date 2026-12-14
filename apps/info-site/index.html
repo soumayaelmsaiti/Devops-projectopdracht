@@ -11,7 +11,8 @@
       <h1>Mijn self-hosted setup</h1>
       <p>
         Alles draait op een ZimaOS-server die ik zelf beheer. Een reverse proxy
-        (Caddy) zet mijn diensten online en Authelia zorgt voor de login.
+        (Caddy) zet mijn diensten online via Tailscale Funnel en Authelia zorgt
+        voor centrale authenticatie (SSO).
       </p>
     </header>
 
@@ -37,9 +38,10 @@
             <td>/app/</td>
             <td>
               Eigen dagplanning-webapp (HTML, CSS en JavaScript in een
-              nginx-container) voor een dagtijdlijn met prioriteiten. De app
-              bewaart niets op de server: de planning staat alleen in de browser
-              en begint elke dag opnieuw, zodat er niets te back-uppen valt.
+              nginx-container) voor een dagtijdlijn met prioriteiten. De
+              gegevens worden niet opgeslagen op de server en starten elke dag
+              opnieuw. Ik heb hiervoor gekozen omdat ik liever mijn dag op het
+              moment zelf plan dan alles op voorhand vast te leggen.
             </td>
           </tr>
           <tr>
@@ -48,7 +50,8 @@
             <td>
               Notitie- en documentatie-app gekoppeld aan een eigen database (los
               van authenticatie) om projectnotities en handleidingen bij te
-              houden.
+              houden. Ik heb hiervoor gekozen zodat ik mijn notities netjes
+              gesorteerd per vak en per hoofdstuk kan bewaren.
             </td>
           </tr>
           <tr>
@@ -56,7 +59,8 @@
             <td>/status/</td>
             <td>
               Monitoringdienst om snel te zien of mijn diensten en endpoints
-              online en bereikbaar zijn.
+              online en bereikbaar zijn. Ik heb hiervoor gekozen om actief te
+              controleren of al mijn diensten blijven werken.
             </td>
           </tr>
           <tr>
@@ -65,26 +69,28 @@
             <td>
               Lichtgewicht webtool om de applicatiedatabase intern te
               inspecteren en te beheren zonder dat de database zelf publiek
-              staat.
+              staat. Ik heb hiervoor gekozen omdat ik de aangemaakte database
+              niet rechtstreeks in de volumes kon bekijken en dat hiermee wel
+              lukt.
             </td>
           </tr>
           <tr>
             <td>Authelia</td>
             <td>/auth/</td>
             <td>
-              Centrale authenticatielaag (SSO) zodat persoonlijke en beheer-
-              diensten worden afgeschermd met een login.
+              Centrale authenticatielaag (SSO) zodat alle diensten worden
+              afgeschermd met één login.
             </td>
           </tr>
         </table>
       </section>
+
       <section>
         <h2>Schema</h2>
         <svg
-          viewBox="0 0 760 340"
+          viewBox="0 0 780 350"
           role="img"
           aria-label="Schema van de diensten en netwerken"
-          style="max-width: 100%; background: white; border: 1px solid #ccc"
         >
           <defs>
             <marker
@@ -96,98 +102,131 @@
               markerHeight="7"
               orient="auto"
             >
-              <path d="M0,0 L10,5 L0,10 z" fill="#555" />
+              <path d="M0,0 L10,5 L0,10 z" fill="#4d2839" />
             </marker>
           </defs>
-          <g
-            font-family="Arial, sans-serif"
-            font-size="13"
-            text-anchor="middle"
-            fill="#222"
-            stroke="#555"
-          >
-            <rect x="20" y="150" width="110" height="40" fill="#eef" />
-            <rect x="160" y="150" width="130" height="40" fill="#eef" />
-            <rect x="320" y="150" width="110" height="40" fill="#fed" />
+
+          <!-- Vakken -->
+          <g stroke="#4d2839" stroke-width="1.2">
+            <rect x="15" y="155" width="95" height="40" rx="4" fill="#eef" />
+            <rect x="135" y="155" width="125" height="40" rx="4" fill="#eef" />
+            <rect x="285" y="155" width="105" height="40" rx="4" fill="#fed" />
+
+            <!-- Netwerk-kaders -->
             <rect
-              x="470"
-              y="10"
-              width="150"
-              height="315"
+              x="465"
+              y="12"
+              width="155"
+              height="325"
+              rx="6"
               fill="none"
               stroke-dasharray="6 4"
             />
             <rect
-              x="640"
-              y="180"
-              width="110"
-              height="110"
+              x="645"
+              y="185"
+              width="120"
+              height="115"
+              rx="6"
               fill="none"
               stroke-dasharray="6 4"
             />
-            <rect x="485" y="40" width="120" height="34" fill="#efe" />
-            <rect x="485" y="90" width="120" height="34" fill="#efe" />
-            <rect x="485" y="140" width="120" height="34" fill="#efe" />
-            <rect x="485" y="190" width="120" height="34" fill="#efe" />
-            <rect x="485" y="240" width="120" height="34" fill="#efe" />
-            <rect x="485" y="280" width="120" height="34" fill="#efe" />
-            <rect x="650" y="215" width="90" height="34" fill="#fee" />
+
+            <!-- Containers in proxy_net -->
+            <rect
+              x="482"
+              y="38"
+              width="120"
+              height="34"
+              rx="4"
+              fill="#fde2ec"
+            />
+            <rect x="482" y="88" width="120" height="34" rx="4" fill="#efe" />
+            <rect x="482" y="138" width="120" height="34" rx="4" fill="#efe" />
+            <rect x="482" y="188" width="120" height="34" rx="4" fill="#efe" />
+            <rect x="482" y="238" width="120" height="34" rx="4" fill="#efe" />
+            <rect x="482" y="288" width="120" height="34" rx="4" fill="#efe" />
+
+            <!-- Container in app_db_net -->
+            <rect x="660" y="232" width="90" height="36" rx="4" fill="#fee" />
           </g>
+
+          <!-- Teksten -->
           <g
             font-family="Arial, sans-serif"
             font-size="13"
             text-anchor="middle"
-            fill="#222"
+            fill="#26141d"
           >
-            <text x="75" y="175">Internet</text>
-            <text x="225" y="175">Tailscale Funnel</text>
-            <text x="375" y="175">Caddy :8088</text>
-            <text x="545" y="26" font-size="12">proxy_net</text>
-            <text x="545" y="62">Authelia</text>
-            <text x="545" y="112">info-site</text>
-            <text x="545" y="162">eigen-app</text>
-            <text x="545" y="212">notes-app</text>
-            <text x="545" y="262">status-app</text>
-            <text x="545" y="302">tools-app</text>
-            <text x="695" y="196" font-size="12">app_db_net</text>
-            <text x="695" y="209" font-size="12">(intern)</text>
-            <text x="695" y="237">notes-db</text>
+            <text x="62" y="180">Internet</text>
+            <text x="197" y="180">Tailscale Funnel</text>
+            <text x="337" y="180">Caddy :8088</text>
+
+            <text x="542" y="28" font-size="12" font-weight="bold">
+              proxy_net
+            </text>
+            <text x="542" y="60">Authelia</text>
+            <text x="542" y="110">info-site</text>
+            <text x="542" y="160">eigen-app</text>
+            <text x="542" y="210">notes-app</text>
+            <text x="542" y="260">status-app</text>
+            <text x="542" y="310">tools-app</text>
+
+            <text x="705" y="203" font-size="12" font-weight="bold">
+              app_db_net
+            </text>
+            <text x="705" y="217" font-size="11">(intern)</text>
+            <text x="705" y="255">notes-db</text>
+
+            <text x="415" y="92" font-size="11" fill="#4d2839">
+              forward_auth
+            </text>
           </g>
-          <g stroke="#555" stroke-width="1.5" marker-end="url(#pijl)">
-            <line x1="130" y1="170" x2="158" y2="170" />
-            <line x1="290" y1="170" x2="318" y2="170" />
-            <line x1="430" y1="170" x2="468" y2="170" />
-            <line x1="605" y1="207" x2="648" y2="226" />
-            <line x1="605" y1="297" x2="648" y2="240" />
+
+          <!-- Pijlen -->
+          <g stroke="#4d2839" stroke-width="1.5" marker-end="url(#pijl)">
+            <line x1="110" y1="175" x2="133" y2="175" />
+            <line x1="260" y1="175" x2="283" y2="175" />
+            <!-- Caddy -> Authelia (forward_auth) -->
+            <line x1="390" y1="162" x2="480" y2="58" />
+            <!-- Caddy -> diensten in proxy_net -->
+            <line x1="390" y1="168" x2="480" y2="105" />
+            <line x1="390" y1="175" x2="480" y2="155" />
+            <line x1="390" y1="180" x2="480" y2="205" />
+            <line x1="390" y1="185" x2="480" y2="255" />
+            <line x1="390" y1="190" x2="480" y2="305" />
+            <!-- notes-app & tools-app -> notes-db -->
+            <line x1="602" y1="205" x2="658" y2="244" />
+            <line x1="602" y1="305" x2="658" y2="256" />
           </g>
         </svg>
         <p>
-          Caddy vraagt voor elke beschermde route eerst aan Authelia of de
-          gebruiker is ingelogd (<code>forward_auth</code>). De database is
-          enkel bereikbaar via het interne netwerk.
+          Caddy vraagt voor elke dienst eerst aan Authelia of de gebruiker is
+          ingelogd (<code>forward_auth</code>). De database is enkel bereikbaar
+          via het interne netwerk <code>app_db_net</code>.
         </p>
       </section>
+
       <section>
         <h2>Netwerken</h2>
         <p>
           Ik werk met gescheiden Docker-netwerken zodat diensten enkel kunnen
-          communiceren met wat ze nodig hebben. Het proxy-netwerk verbindt Caddy
-          met de webdiensten, terwijl de applicatiedatabase in een apart intern
-          netwerk zit (los van authenticatie) en niet rechtstreeks vanaf buiten
-          of via het publieke proxy-netwerk bereikbaar is.
+          communiceren met wat ze nodig hebben. Het netwerk
+          <code>proxy_net</code> verbindt Caddy met de webdiensten, terwijl de
+          applicatiedatabase in een apart intern netwerk
+          (<code>app_db_net</code>) zit (los van authenticatie) en niet
+          rechtstreeks vanaf buiten of via het proxy-netwerk bereikbaar is.
         </p>
       </section>
 
       <section>
         <h2>Authenticatie</h2>
         <p>
-          Caddy stuurt binnenkomend verkeer voor afgeschermde routes via
+          Caddy stuurt alle diensten (inclusief <code>/info/</code>) via
           <code>forward_auth</code> langs Authelia. Als een gebruiker nog niet
           is aangemeld, wordt die naar de login van Authelia gestuurd; na een
           geldige login (met single sign-on) laat Caddy het verzoek door naar de
-          achterliggende dienst. Publieke informatie zoals
-          <code>/info/</code> en de loginroute zelf blijven bereikbaar zonder
-          vooraf ingelogd te zijn.
+          achterliggende dienst.
         </p>
       </section>
 
@@ -196,9 +235,8 @@
         <p>
           Wanneer ik wijzigingen naar de <code>main</code>-branch op GitHub
           push, start een GitHub Actions-workflow. Die verbindt via Tailscale en
-          SSH met mijn ZimaOS-server, haalt de nieuwste code op met
-          <code>git pull</code> en rolt de stack opnieuw uit met
-          <code>docker compose up -d</code> (inclusief build waar nodig).
+          SSH met mijn ZimaOS-server, haalt de nieuwste code op en rolt de stack
+          opnieuw uit met <code>docker compose up -d --build</code>.
         </p>
       </section>
 
@@ -208,8 +246,8 @@
           Elke nacht om 03:00 start <code>cron</code> het script
           <code>scripts/backup.sh</code>. Dat maakt een dump van de
           BookStack-database en bewaart die samen met de Docker-volumes
-          (BookStack, Uptime Kuma en Authelia) en de configuratie in een met
-          <code>restic</code> versleutelde repository. De data gaat naar een
+          (BookStack, Uptime Kuma, Authelia en Caddy) en de configuratie in een
+          met <code>restic</code> versleutelde repository. De data gaat naar een
           lokale repository op de server en naar externe opslag. Er worden 7
           dagelijkse, 4 wekelijkse en 6 maandelijkse snapshots bewaard en
           <code>restic check</code> controleert elke week de integriteit. Elke
