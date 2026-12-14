@@ -42,5 +42,3 @@ storage:
 notifier:
   filesystem:
     filename: "/data/notification.txt"
-totp:
-  issuer: "zimaos.tail98936c.ts.net"
